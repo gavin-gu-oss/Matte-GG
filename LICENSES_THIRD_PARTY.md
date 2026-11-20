@@ -6,7 +6,7 @@
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | MODNet（模型 A） | https://github.com/ZHKKKe/MODNet | `modnet_photographic_portrait_matting.ckpt` | Apache-2.0 | 已确认 | 用途：权重初始化与基线评测。遵循 Apache-2.0 许可证及 `NOTICE` 保留原版权声明与修改记录要求。 |
 | HivisionIDPhotos 的 `hivision_modnet.onnx`（模型 B） | https://github.com/Zeyi-Lin/HivisionIDPhotos | `hivision_modnet.onnx` | 无许可证 | 严格受限 | 无许可证，仅限本地推理评测；禁止初始化、蒸馏、生成伪标签；禁止进入本仓库或任何交付物。 |
-| 老师模型（候选首选 BiRefNet） | https://github.com/ZhengPeng7/BiRefNet | 待定（核查通过后再确定具体权重文件） | 许可证核查中 | 许可证核查中 | 任务书红线要求：使用前必须核实所用权重对应的许可证原文，必须为 MIT / Apache / BSD 之一；核查完成前不得使用，且禁止用于生成任何测试集真值。 |
+| BiRefNet（老师模型） | https://github.com/ZhengPeng7/BiRefNet / https://huggingface.co/ZhengPeng7/BiRefNet-portrait | `ZhengPeng7/BiRefNet-portrait`（HF） | MIT | 已核实（2026-11-20 核查，见核查记录） | 仅用于为 D1 训练前景生成 alpha 伪标签；禁止用于生成任何测试集真值；未核实的变体（如 DIS5K-TR_TEs）不得使用。 |
 
 ## 合规红线说明
 
