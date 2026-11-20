@@ -1,0 +1,45 @@
+# 数据原图与数据集目录
+data/
+datasets/
+raw/
+*.zip
+*.tar
+*.tar.gz
+
+# 模型 B（HivisionIDPhotos hivision_modnet.onnx，禁止进入本仓库）
+hivision_modnet.onnx
+**/hivision*
+assets-local/
+
+# 仓库外资产目录误入防护
+ggmatte-assets/
+
+# 大权重文件
+# 说明：weights/ 下只放本项目自己训练的权重，提交权重时需逐个 git add -f 并在 experiments.md 记录
+*.ckpt
+*.pth
+*.pt
+*.onnx
+!weights/.gitkeep
+
+# Python 常规忽略项
+__pycache__/
+*.py[cod]
+*.pyc
+*$py.class
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+.ipynb_checkpoints/
+
+# 系统与编辑器临时文件
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
