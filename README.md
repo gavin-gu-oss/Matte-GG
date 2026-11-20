@@ -11,7 +11,9 @@ ggmatte/
 ├── export/                  # 模型导出与量化脚本（ONNX fp32 / fp16）
 ├── tools/                   # 数据处理、色键提取、清单校验等辅助工具
 ├── weights/                 # 仅存放本项目自训练权重（见 .gitignore 说明）
-├── LICENSE                  # Apache License 2.0 全文
+│   └── LICENSE-WEIGHTS.md   # 模型权重单独许可条款（非商用免费、商用须付费授权）
+├── LICENSE                  # Apache License 2.0 全文（仅适用于代码）
+├── LICENSING.md             # 双许可总说明（代码与模型权重许可分离）
 ├── NOTICE                   # MODNet 版权声明与本项目修改记录
 ├── LICENSES_THIRD_PARTY.md  # 第三方模型与组件许可证登记表
 ├── MODEL_CARD.md            # 模型卡（用途、数据、测试集、局限性）
@@ -49,9 +51,13 @@ ggmatte/
 
 ## 许可证
 
-本项目采用 [Apache License 2.0](LICENSE) 许可发布。衍生说明与原项目版权声明见 [NOTICE](NOTICE)，第三方模型与组件许可证及使用边界见 [LICENSES_THIRD_PARTY.md](LICENSES_THIRD_PARTY.md)。
+本项目采用**双许可模式**（代码与模型权重许可分离，总说明见 [LICENSING.md](LICENSING.md)）：
+
+- **代码**：采用 [Apache License 2.0](LICENSE) 许可发布（衍生说明与原项目版权声明见 [NOTICE](NOTICE)）。**Apache-2.0 仅适用于代码，不适用于模型权重。**
+- **模型权重**：本项目训练产出的模型权重为单独的社区/商用双许可——**非商用免费，任何商业用途须事先取得付费商用授权**（商用授权请联系 `gavingu@muse.ai`，详见 [weights/LICENSE-WEIGHTS.md](weights/LICENSE-WEIGHTS.md)）。
+- **第三方内容**：第三方模型与组件许可证及使用边界见 [LICENSES_THIRD_PARTY.md](LICENSES_THIRD_PARTY.md)。
 
 ## 致谢
 
-- [MODNet](https://github.com/ZHKKKe/MODNet)：本项目基于官方 MODNet 架构与 Apache-2.0 权重进行微调，感谢原作者及贡献者。
+- [MODNet](https://github.com/ZHKKKe/MODNet)：本项目基于官方 MODNet 架构与官方 Apache-2.0 预训练权重进行微调，感谢原作者及贡献者。
 - [HivisionIDPhotos](https://github.com/Zeyi-Lin/HivisionIDPhotos)：感谢该开源项目在证件照开源生态中的参考与启发（注：其 `hivision_modnet.onnx` 仅用于本地基线推理对比，不包含在本仓库或任何交付物中，详见 [LICENSES_THIRD_PARTY.md](LICENSES_THIRD_PARTY.md)）。

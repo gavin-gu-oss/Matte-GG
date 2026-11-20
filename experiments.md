@@ -98,5 +98,6 @@
   - **sha256**：`7e0cb9a2a841b426dd0daf1a788ec398dab059bc039041d62b15636c0783bc56`
   - **预期 sha256**：`7e0cb9a2a841b426dd0daf1a788ec398dab059bc039041d62b15636c0783bc56`
   - **校验结论**：**B 哈希校验通过**（实测与预期完全一致）。
+  - **更正记录**：下载过程中曾实测到 `/home/hatch/workspace/ggmatte-assets/hivision_modnet.onnx` 出现过一次错误文件（文件大小约 `2.0 MB`，错哈希 `sha256 = 5f1abfd51682ae389386b46b885eb8b30cc3e3fc2edaec92b5a8dbb7773c23a8` / `5f1abfd5…c23a8`），与任务书要求不符，**未当作通过**；随后从 HivisionIDPhotos 官方 Release（`https://github.com/Zeyi-Lin/HivisionIDPhotos/releases/download/pretrained-model/hivision_modnet.onnx`）重新下载该模型文件，最终实测文件大小（`25888609` 字节）与 `sha256`（`7e0cb9a2a841b426dd0daf1a788ec398dab059bc039041d62b15636c0783bc56`）复核完全一致后，才确认通过。
   - **合规边界**：模型 B 严格仅用于本地评测，不放入仓库，不用于模型初始化、蒸馏或伪标签生成。
 

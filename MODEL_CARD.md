@@ -5,7 +5,18 @@
 - **模型名称**：GGMatte
 - **模型类型**：人像抠图（Portrait Matting）模型，基于官方 [MODNet](https://github.com/ZHKKKe/MODNet)（Apache-2.0）微调。
 - **目标场景**：证件照人像前景提取与换底合成（适配端侧/小程序 ONNX 推理直接替换）。
-- **开源许可证**：Apache License 2.0（详见 `LICENSE` 与 `NOTICE`）。
+- **许可证（双许可）**：代码与模型权重许可分离（总说明见 [LICENSING.md](LICENSING.md)）——代码采用 [Apache License 2.0](LICENSE)（附 [NOTICE](NOTICE)）；**模型权重不适用 Apache-2.0**，采用单独许可（非商用免费、商用须事先取得付费授权，详见 [weights/LICENSE-WEIGHTS.md](weights/LICENSE-WEIGHTS.md)，商用授权联系 `gavingu@muse.ai`）。
+
+## 许可证说明
+
+本项目实行**代码与模型权重分离的双许可模式**（详见 [LICENSING.md](LICENSING.md)）：
+
+- **代码**：本仓库源代码适用 [Apache License 2.0](LICENSE)（衍生声明与原项目版权声明见 [NOTICE](NOTICE)）。**Apache-2.0 仅适用于代码，不适用于 GGMatte 模型权重。**
+- **模型权重**：`weights/` 目录下由本项目训练产出的全部模型权重（含 `fp32` / `fp16` ONNX 等格式）适用单独的社区/商用双许可条款（见 [weights/LICENSE-WEIGHTS.md](weights/LICENSE-WEIGHTS.md)）：
+  - 个人、学习、研究及其他非商用用途可免费使用；
+  - 任何商业用途（包括但不限于用于产品或服务并产生商业利益）须事先取得付费商用授权，未经授权不得商用；
+  - 商用授权联系：`gavingu@muse.ai`。
+- **第三方内容**：第三方模型与组件许可证及使用边界见 [LICENSES_THIRD_PARTY.md](LICENSES_THIRD_PARTY.md)。
 
 ## 输入输出规格
 
