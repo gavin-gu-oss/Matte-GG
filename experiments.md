@@ -75,3 +75,28 @@
   - `python3 eval/evaluate.py --help` 正常输出帮助信息。
   - `--model-type modnet` 与 `--model-type hivision` 均顺利跑通并产出逐图 CSV 与汇总 JSON，同时验证 `--image-dir`/`--alpha-dir` 覆盖与默认输出文件名均正常；所有指标均为有限合理值：
     - `MSE = 0.146019`，`SAD = 42.4631`，`Edge-Band MSE = 0.159130`，`Composite L1 = 29.7095`（White `39.2414` / Blue `15.4036` / Red `34.4834`），`GT Alpha Resized = 1`，单次运行耗时 ~0.9–1.1s。
+
+### 2026-11-20 对标模型下载与校验
+
+- **存放目录**：`/home/hatch/workspace/ggmatte-assets/`（位于仓库之外，未将任何模型权重文件放入仓库）。
+- **模型 A（官方 MODNet 权重：`modnet_photographic_portrait_matting.ckpt`）**：
+  - **来源 URL**：
+    - 官方仓库入口：`https://github.com/ZHKKKe/MODNet/blob/master/pretrained/README.md` → 官方 Google Drive 目录 `https://drive.google.com/drive/folders/1umYmlCulvIFNaqPjwod1SayFmSRHziyR?usp=sharing`
+    - 目录内对应文件页：`https://drive.google.com/file/d/1mcr7ALciuAsHCpLnrtG_eop5-EYhbCmz/view?usp=sharing`（实际直链下载：`https://drive.usercontent.google.com/download?id=1mcr7ALciuAsHCpLnrtG_eop5-EYhbCmz&export=download&confirm=t`）
+  - **本地路径**：`/home/hatch/workspace/ggmatte-assets/modnet_photographic_portrait_matting.ckpt`
+  - **下载状态**：成功
+  - **文件大小**：`26255603` 字节（25.04 MiB，与 Google Drive 目录元数据 `26255603` 字节一致）
+  - **sha256**：`7c22235f0925deba15d4d63e53afcb654c47055bbcd98f56e393ab2584007ed8`
+  - **校验结论**：下载完整，文件头确认系标准 PyTorch 序列化权重格式（legacy pickle/protocol_version 1001，非 HTML 错误页）。
+- **模型 B（HivisionIDPhotos：`hivision_modnet.onnx`）**：
+  - **来源 URL**：
+    - 官方 Release 页面：`https://github.com/Zeyi-Lin/HivisionIDPhotos/releases/tag/pretrained-model`
+    - 确认附件下载 URL：`https://github.com/Zeyi-Lin/HivisionIDPhotos/releases/download/pretrained-model/hivision_modnet.onnx`
+  - **本地路径**：`/home/hatch/workspace/ggmatte-assets/hivision_modnet.onnx`
+  - **下载状态**：成功
+  - **文件大小**：`25888609` 字节（24.69 MiB）
+  - **sha256**：`7e0cb9a2a841b426dd0daf1a788ec398dab059bc039041d62b15636c0783bc56`
+  - **预期 sha256**：`7e0cb9a2a841b426dd0daf1a788ec398dab059bc039041d62b15636c0783bc56`
+  - **校验结论**：**B 哈希校验通过**（实测与预期完全一致）。
+  - **合规边界**：模型 B 严格仅用于本地评测，不放入仓库，不用于模型初始化、蒸馏或伪标签生成。
+
