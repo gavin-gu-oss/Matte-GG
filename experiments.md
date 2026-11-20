@@ -7,7 +7,12 @@
 
 ## 环境
 
-待补充：Python / PyTorch / onnxruntime 版本在基线复现阶段记录。
+- Python: `3.12.3`
+- numpy: `2.5.4`
+- Pillow: `10.2.0`
+- onnxruntime: `1.32.0`（CPUExecutionProvider）
+- onnx: `1.23.2`（用于冒烟测试构造最小 ONNX 模型）
+- PyTorch: 待训练阶段补充。
 
 ---
 
@@ -55,3 +60,18 @@
   - 后处理：所有对比模型采用统一后处理逻辑。
   - 评测指标：`MSE`、`SAD`、`边缘带 MSE`、`换底合成误差`。
 - **备注**：尚未放入任何模型权重与数据集文件，待进入阶段 0 基线复现后补充环境版本与基线指标。
+
+### 2026-11-20 评测脚本
+
+- **工作内容**：
+  - 落盘统一基线评测脚本 `eval/evaluate.py`、协议说明文档 `eval/README.md` 与依赖清单 `eval/requirements.txt`。
+  - 在 `PREPROCESS_CONFIGS` 中集中实现 `modnet`（官方 `ZHKKKe/MODNet`：`im / 127.5 - 1.0`，RGB）与 `hivision`（`Zeyi-Lin/HivisionIDPhotos`：`NNormalize`，`(im / 255.0 - 0.5) / 0.5`，RGB；并在 `eval/README.md` 注明与上游源码的查证出处及缩放/后处理统一差异）。
+  - 统一输入尺寸规则（短边缩放至 `512`，宽高向下取整至 `32` 的倍数）、统一后处理（Pillow `mode="F"` 双线性缩放回原图尺寸并裁剪至 `[0, 1]`；尺寸不一致的真值 alpha 同步双线性缩放对齐）。
+  - 实现 4 项评测指标：全图 `MSE`、单图千像素归一化 `SAD`（`sum(|pred-gt|)/1000` 全集均值）、边缘带 `MSE`（`0 < gt < 1` 经 Pillow `MaxFilter(21)` 膨胀 `10px`，无 scipy/opencv 依赖）、换底合成误差（纯白 `(255,255,255)` / 证件蓝 `(67,142,219)` / 证件红 `(255,0,0)` 边缘带内 RGB 三通道平均 L1，三色取均值）。
+  - 支持 `--model` / `--model-type` / `--dataset` / `--image-dir` / `--alpha-dir` / `--output` / `--provider`，同步输出 stdout 汇总表格、逐图 CSV 与同名汇总 JSON，兼容 PPM-100 与 ID-Test。
+- **依赖版本**：Python `3.12.3`，`numpy==2.5.4`，`Pillow==10.2.0`，`onnxruntime==1.32.0`，`onnx==1.23.2`（注：使用 `pip3 install --user --break-system-packages onnxruntime onnx` 安装）。
+- **端到端冒烟测试结果**（临时文件位于 `/tmp/ggmatte_smoke_test`，未入库）：
+  - 测试配置：2 张 Pillow 合成人像占位图（`sample_01.jpg` `300×400` + 同尺寸 `.png` 软边 alpha；`sample_02.png` `640×480` + `320×240` 异尺寸 `.png` 软边 alpha 以验证真值缩放对齐）+ `opset 13` 最小 ONNX 模型（取输入第 0 通道经 `0.5 * x + 0.5` 输出动态尺寸 alpha）。
+  - `python3 eval/evaluate.py --help` 正常输出帮助信息。
+  - `--model-type modnet` 与 `--model-type hivision` 均顺利跑通并产出逐图 CSV 与汇总 JSON，同时验证 `--image-dir`/`--alpha-dir` 覆盖与默认输出文件名均正常；所有指标均为有限合理值：
+    - `MSE = 0.146019`，`SAD = 42.4631`，`Edge-Band MSE = 0.159130`，`Composite L1 = 29.7095`（White `39.2414` / Blue `15.4036` / Red `34.4834`），`GT Alpha Resized = 1`，单次运行耗时 ~0.9–1.1s。
