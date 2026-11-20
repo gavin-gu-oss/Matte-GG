@@ -16,17 +16,24 @@
 
 ---
 
-## 测试集说明（按任务书变更 01–03）
+## 数据集与测试集说明（现行口径，按任务书变更 09–10）
 
-- **ID-Test（AI 合成人物测试集）**：
-  - 由 GPT 与 Gemini Flash 各生成一套（每套 30+ 位不同人物、每位 5–7 张、两套人物不重合）。
+- **D1（有监督训练集前景，AI 合成数据，变更 09）**：
+  - 由 **GPT 生成合成人物**（须如实标注为合成数据，非真人实拍），配合已核实 MIT 许可老师模型（`ZhengPeng7/BiRefNet-portrait`）生成前景 alpha 伪标签与多背景合成增强；严禁混入 Gemini Flash 生成图。
+- **U1（无标签 SOC 适配集，真实照片）**：
+  - 维持**真实照片**，**禁止**使用 GPT 或 Gemini Flash 生成图。
+- **ID-Test（AI 合成人物测试集，非真人实拍，变更 10）**：
+  - 由 **Gemini Flash 单套生成**，约 **400 张**（60+ 位不同人物 × 每位 5–7 张），统一单套计分，须如实标注为合成数据。
+  - 与训练集前景 D1（GPT 生成）生成器不同、互不同源，作为独立检验集评估模型表现。
   - 人物在纯绿底 `#00B140` 上生成，真值 alpha 由色键提取并人工复核发丝。
   - **禁止**使用任何老师模型生成测试真值；色键无法干净提取的样本直接剔除。
 - **达标判定两道门**：
-  - **门 1（PPM-100）**：真实照片测试集、独立真值；要求 MSE 与 SAD 均低于模型 A 与模型 B。
-  - **门 2（ID-Test 合成集）**：核心指标为换底合成误差（同时记录 MSE / SAD / 边缘带 MSE）。
-- **防泄漏红线**：
-  - 训练集 D1 / U1 **禁止**使用 GPT / Gemini Flash 生成图，防止与 ID-Test 发生分布或人物泄漏。
+  - **门 1（PPM-100，对外主指标）**：真实照片测试集、独立真值，仍为对外主指标；要求 MSE 与 SAD 均低于模型 A 与模型 B。
+  - **门 2（ID-Test 合成集，独立检验）**：单套计分，核心指标为换底合成误差（同时记录 MSE / SAD / 边缘带 MSE）。
+- **防泄漏与如实标注红线**：
+  - 训练集前景 D1（GPT 合成）与测试集 ID-Test（Gemini Flash 单套合成）保持跨生成器隔离，D1 严禁混入 Gemini Flash 生成图；
+  - 无标签集 U1 维持真实照片，**禁止**混入 GPT 或 Gemini Flash 生成图；
+  - D1 与 ID-Test 均为合成数据，所有文档与对外材料均须如实标注。
 
 ---
 
@@ -35,15 +42,15 @@
 交付目标：**2026-11-30**。
 
 1. **阶段 0：基线复现**
-   - 搭建评测脚本与统一后处理流水线，完成模型 A（MODNet）与模型 B（`hivision_modnet.onnx`，仅本地评测）在 PPM-100 与 ID-Test 上的 fp32 / fp16 基线数据记录。
+   - 搭建评测脚本与统一后处理流水线，完成模型 A（MODNet）与模型 B（`hivision_modnet.onnx`，仅本地评测）在 PPM-100（对外主指标）与 ID-Test（Gemini Flash 单套，单套计分）上的 fp32 / fp16 基线数据记录。
 2. **阶段 1：有监督微调**
-   - 基于 MODNet 官方权重初始化，采用 MODNet 官方三项损失（semantic / detail / matte）。
+   - 基于 MODNet 官方权重初始化，在 D1（GPT 生成合成人物前景 + BiRefNet-portrait 伪标签 + 多背景合成增强）上采用 MODNet 官方三项损失（semantic / detail / matte）微调。
    - 输入裁剪：`512×512` 随机裁剪。
    - 优化器与调度：Adam，`lr=1e-4`，余弦退火（Cosine Annealing）。
    - 训练配置：`batch=16`，`40 epoch`，固定 `seed=42`。
    - 早停策略：Val 连续 `5 epoch` 不提升则早停。
 3. **阶段 2：SOC 适配**
-   - 在无标签数据上执行 MODNet SOC（Self-Supervised Sub-Objectives Consistency）自监督适配，提升真实/证件照场景泛化与一致性。
+   - 在无标签真实照片集 U1（维持真实照片，禁 GPT / Gemini Flash 生成图）上执行 MODNet SOC（Self-Supervised Sub-Objectives Consistency）自监督适配，提升真实/证件照场景泛化与一致性。
 4. **阶段 3：难例挖掘**
    - 针对验证集与典型失败样本（如细碎发丝、眼镜反光、浅色衣物与背景接近等）开展难例挖掘与迭代，**最多 3 轮**。
 
@@ -154,4 +161,16 @@
   1. **系统 `scipy 1.11.4` 与用户区 `numpy 2.5.4` ABI 冲突**：首次运行 `compose.py` 与 `gen_alpha.py`（`transformers` 内部导入 `scipy.optimize`）均触发 NumPy 2 兼容性报错（`ImportError: cannot import name 'Inf' from 'numpy'`）。处理：一方面将 `tools/compose.py` 中的运动模糊改为纯 NumPy 实现去除对 `scipy` 的直接依赖；另一方面在 `tools/requirements.txt` 补充 `scipy>=1.14.0` 并通过 `pip3 install --user --break-system-packages` 安装 `scipy 1.18.1` 覆盖系统旧版，彻底解决 `transformers` 导入问题。
   2. **Hugging Face Xet 下载通道在代理环境断连**：首次拉取 `model.safetensors` 时 `huggingface_hub` 默认走 Xet 接口 `/api/models/ZhengPeng7/BiRefNet-portrait/xet-read-token/...` 报 `ProxyError: RemoteDisconnected`。处理：运行 `gen_alpha.py` 时设置环境变量 `HF_HUB_DISABLE_XET=1` 回退到标准 HTTPS 下载，顺利完成 885 MB 权重拉取。
   3. **CPU 推理耗时说明**：BiRefNet-portrait 在 4 核 CPU 上跑 6-pass TTA（含 `1280×1280` 尺度）单图约 `534s`，验证端到端管线完全可用且未发生 OOM；后续批量生产 D1 数千张前景 alpha 时建议使用 GPU 节点执行 `gen_alpha.py`。
+
+### 2026-11-20 数据口径修订记录（任务书变更 09 / 10）
+
+- **修订依据**：2026-11-20 项目负责人拍板任务书变更 09 与变更 10，全仓同步更新数据集与测试集口径说明。
+- **旧表述作废声明**：原变更 01–03 中关于「训练集 D1 禁止使用 GPT 生成图」「ID-Test 由 GPT 与 Gemini Flash 各出一套（双套）」「ID-Test 的 GPT 套与 D1 同源导致分数虚高、需分 GPT/Flash 两套出分」等旧表述自本日起全部作废；本文件顶部数据集说明与计划、`MODEL_CARD.md`、`eval/README.md`、`README.md` 均已改写为现行口径。历史实验记录条目（含上方 D1 管线 CPU 自测所用 3 张 Wikimedia 真实人像占位样图记录）系当时客观事实，保留原貌不篡改。
+- **现行口径（权威）**：
+  1. **D1（训练集前景，变更 09）**：调整为 **GPT 生成合成人物**（须如实标注为合成数据），配合已核实 MIT 许可老师模型（`ZhengPeng7/BiRefNet-portrait`）生成前景 alpha 伪标签与多背景合成增强；严禁混入 Gemini Flash 生成图。
+  2. **ID-Test（测试集，变更 10）**：调整为 **Gemini Flash 单套生成**，约 **400 张**（60+ 位人物 × 5–7 张），取消原「GPT 与 Flash 各出一套」方案；因与 D1（GPT 生成）生成器不同、互不同源，不存在同源分数虚高问题，ID-Test 恢复独立检验，不再分两套出分，统一单套计分。
+  3. **门 1（PPM-100 真实照片）**：仍为对外主指标，不变。
+  4. **U1（无标签 SOC 适配集）**：维持真实照片、禁 GPT / Gemini Flash 生成图，不变。
+  5. **如实标注**：D1 与 ID-Test 均为合成数据，所有文档与对外材料均须如实标注。
+
 

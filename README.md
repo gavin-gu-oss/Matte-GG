@@ -35,7 +35,7 @@ ggmatte/
 | GGMatte fp16 | TBD | TBD | TBD | TBD | TBD | TBD |
 
 - 真机推理速度：**未实测**。
-- 测试集说明详见 [MODEL_CARD.md](MODEL_CARD.md) 与 [experiments.md](experiments.md)（其中 ID-Test 为 AI 合成人物测试集，PPM-100 为真实照片测试集）。
+- 数据与测试集说明详见 [MODEL_CARD.md](MODEL_CARD.md)、[eval/README.md](eval/README.md) 与 [experiments.md](experiments.md)：**PPM-100**（真实照片测试集）为对外主指标；**ID-Test** 为 Gemini Flash 单套生成的 AI 合成人物测试集（约 400 张，60+ 位人物 × 5–7 张，单套计分）；有监督训练集前景 **D1** 为 GPT 生成合成人物（与 ID-Test 生成器不同、互不同源）；D1 与 ID-Test 均为合成数据，特此如实标注；无标签适配集 **U1** 维持真实照片（禁 GPT / Gemini Flash 生成图）。
 
 ## 复现评测
 
