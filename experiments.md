@@ -12,7 +12,7 @@
 - Pillow: `10.2.0`
 - onnxruntime: `1.32.0`（CPUExecutionProvider）
 - onnx: `1.23.2`（用于冒烟测试构造最小 ONNX 模型）
-- PyTorch: 待训练阶段补充。
+- PyTorch: `2.15.0+cpu`（CPU wheel，另含 `torchvision==0.29.2+cpu`、`transformers==4.57.6`、`huggingface_hub==0.36.2`、`scipy==1.18.1` 等，详见下方 D1 处理管线记录）
 
 ---
 
@@ -105,4 +105,53 @@
 
 - 更新 `LICENSES_THIRD_PARTY.md`：将 BiRefNet 条目由「许可证核查中」改为「已核实」（MIT，官方代码 + 官方 HF 权重含 `portrait` / `matting` 等 15 个明确标注 `license: mit` 的变体；未核实的 `BiRefNet-DIS5K-TR_TEs` 禁用），MODNet 保持 Apache-2.0 已确认。
 - D1 前景 alpha 伪标签老师权重选定为 `ZhengPeng7/BiRefNet-portrait`（仅用于 D1 训练前景伪标签，禁止用于任何测试集真值）。
+
+### 2026-11-20 D1 处理管线落码与 CPU 自测
+
+- **落码文件清单（均位于 `tools/`）**：
+  - `tools/requirements.txt`：D1 处理管线依赖清单（含 PyTorch CPU wheel 索引与 BiRefNet 远程代码所需组件）。
+  - `tools/gen_alpha.py`：基于 `transformers.AutoModelForImageSegmentation(..., trust_remote_code=True)` 加载官方 `ZhengPeng7/BiRefNet-portrait` 权重生成前景 alpha；严格按官方口径预处理（RGB、resize 到目标边长、ImageNet 均值方差归一化）与后处理（取末层输出 `sigmoid`、双线性缩放回原图尺寸）；默认 3 尺度（`768,1024,1280`）+ 水平翻转共 6 pass TTA 平均，输出同名 8-bit 灰度 `.png`。
+  - `tools/qc_alpha.py`：自动质检脚本，按前景占比（默认 `0.03–0.97`）、中间值比例（`0.05<alpha<0.95`，默认下限 `0.001` 防硬切/近二值）、边缘带占前景面积比（默认上限 `0.6`）以及近全空/近全满（`mean_alpha` 默认 `0.01–0.99`）逐图判定 `pass`/`reject`，输出 CSV 报告；所有阈值均支持 CLI 覆盖。
+  - `tools/compose.py`：合成与增强管线；先按 `--source-key`（默认文件名前缀）以来源为单位做 Train/Val 分组划分（默认 5% 来源进 val，写 `split.csv` 并断言零跨集泄漏）；再按固定种子（默认 `seed=42`）每前景合成 N 次（默认 10），同步对前景与 alpha 施加几何变换（缩放 `0.6–1.4`、旋转 `±10°`），并随机施加美颜平滑、逆光、侧光阴影、色温抖动、亮度抖动、高斯模糊、运动模糊、手机高斯噪声及 JPEG 压缩（`q40–95` + 概率二次编码），输出 `<fg名>__<序号>.jpg`/`.png` 与 `compose_log.csv`。
+- **依赖版本（通过 `pip3 install --user --break-system-packages` 安装）**：
+  - Python: `3.12.3`
+  - `torch==2.15.0+cpu`、`torchvision==0.29.2+cpu`
+  - `transformers==4.57.6`、`huggingface_hub==0.36.2`、`safetensors==0.8.0`
+  - `timm==1.0.31`、`einops==0.8.2`、`kornia==0.9.2`
+  - `numpy==2.5.4`、`scipy==1.18.1`、`Pillow==10.2.0`
+- **老师权重来源与缓存位置**：
+  - Hugging Face 仓库：`ZhengPeng7/BiRefNet-portrait`（MIT 许可证，已登记于 `LICENSES_THIRD_PARTY.md`），snapshot revision `b6561965a70070d9143fd9e558f6ca3c481510db`，权重文件 `model.safetensors`（885 MB）。
+  - 存放位置：仓库外默认 HF 缓存 `/home/hatch/.cache/huggingface/hub/models--ZhengPeng7--BiRefNet-portrait/snapshots/b6561965a70070d9143fd9e558f6ca3c481510db`，未提交进仓库。
+- **自测样图来源（全部放 `/tmp/ggmatte_pipe_test/`，未入库）**：
+  - 前景 3 张（均取自 Wikimedia Commons，许可明确为 `CC BY-SA 4.0`，真实人像半身/头像照）：
+    1. `person01_01.jpg`（`960×1440`）：`File:Amelia Casewell Headshot.jpg`（`https://commons.wikimedia.org/wiki/File:Amelia_Casewell_Headshot.jpg`）
+    2. `person02_01.jpg`（`960×1460`）：`File:Branden Loera Headshot.jpg`（`https://commons.wikimedia.org/wiki/File:Branden_Loera_Headshot.jpg`）
+    3. `person03_01.jpg`（`960×768`）：`File:Corporate Headshot - The Headshot Pro.jpg`（`https://commons.wikimedia.org/wiki/File:Corporate_Headshot_-_The_Headshot_Pro.jpg`）
+  - 背景 2 张（Pillow 生成的纯色/渐变室内墙面图，`768×1024`）：`bg_wall_warm.jpg`、`bg_wall_cool.jpg`。
+- **端到端 CPU 自测命令与结果（本机 4 核 CPU / 7.7GB RAM / 无 GPU）**：
+  1. **步骤 1 — `gen_alpha.py`（3 尺度 `768,1024,1280` + 水平翻转，共 6 pass/图）**：
+     - 命令：`HF_HUB_DISABLE_XET=1 python3 tools/gen_alpha.py --input-dir /tmp/ggmatte_pipe_test/fg --output-dir /tmp/ggmatte_pipe_test/alphas --scales 768,1024,1280`
+     - 模型下载与加载耗时：`175.96s`
+     - 单图 TTA 耗时：
+       - `person01_01.jpg`（`960×1440`）：`545.13s`（均 pass `90.86s`：`768:49.62s, 768F:47.83s, 1024:92.16s, 1024F:87.68s, 1280:137.53s, 1280F:128.00s`）
+       - `person02_01.jpg`（`960×1460`）：`539.01s`（均 pass `89.84s`：`768:46.96s, 768F:44.05s, 1024:82.07s, 1024F:84.37s, 1280:137.39s, 1280F:142.08s`）
+       - `person03_01.jpg`（`960×768`）：`517.12s`（均 pass `86.19s`：`768:54.47s, 768F:39.91s, 1024:82.11s, 1024F:83.53s, 1280:126.77s, 1280F:127.98s`）
+     - TTA 总推理耗时：`1601.26s`，单图平均：`533.75s`（约 8.9 分钟/图，均 pass `88.96s`）；产出 3 张灰度 alpha PNG（`person01_01.png`、`person02_01.png`、`person03_01.png`）。
+  2. **步骤 2 — `qc_alpha.py`**：
+     - 命令：`python3 tools/qc_alpha.py --image-dir /tmp/ggmatte_pipe_test/fg --alpha-dir /tmp/ggmatte_pipe_test/alphas --output-csv /tmp/ggmatte_pipe_test/qc_report.csv`
+     - 耗时：`0.63s`；通过率 `3/3`（`100.0%`）：
+       - `person01_01.jpg`：`fg_ratio=0.902825`，`mid_ratio=0.028307`，`edge_to_fg_ratio=0.031354`，`mean_alpha=0.903611`，`status=pass`
+       - `person02_01.jpg`：`fg_ratio=0.714025`，`mid_ratio=0.013049`，`edge_to_fg_ratio=0.018276`，`mean_alpha=0.714050`，`status=pass`
+       - `person03_01.jpg`：`fg_ratio=0.434559`，`mid_ratio=0.014270`，`edge_to_fg_ratio=0.032838`，`mean_alpha=0.434687`，`status=pass`
+     - 附加负例单测（`/tmp/ggmatte_pipe_test/qc_unit/`，4 组人工构造异常 alpha：`empty`/`full`/`hardcut`/`foggy`）：`4/4` 均按预期 `reject`，分别触发 `nearly_empty`、`nearly_full`、`fg_ratio_low`/`fg_ratio_high`、`hard_cut_low_mid`、`edge_band_too_large`。
+  3. **步骤 3 — `compose.py`（每景合成 3 次，`seed=42`）**：
+     - 命令：`python3 tools/compose.py --fg-dir /tmp/ggmatte_pipe_test/fg --alpha-dir /tmp/ggmatte_pipe_test/alphas --bg-dir /tmp/ggmatte_pipe_test/bg --qc-csv /tmp/ggmatte_pipe_test/qc_report.csv --output-dir /tmp/ggmatte_pipe_test/composed --num-per-fg 3 --seed 42`
+     - 耗时：`3.27s`
+     - 产出清单（`/tmp/ggmatte_pipe_test/composed/`）：`images/` 下 9 张 `.jpg`、`alphas/` 下 9 张 `.png`（`train=6, val=3`）、`split.csv`（`person01`/`person03` → `train`，`person02` → `val`，来源无跨集）、`compose_log.csv`（9 条记录，覆盖缩放、旋转、美颜平滑、逆光、侧光阴影、色温、亮度、高斯模糊、运动模糊、手机噪声、JPEG 压缩/二次编码全量增强项）。
+     - 示例文件名：`images/person01_01__001.jpg` + `alphas/person01_01__001.png`、`images/person02_01__002.jpg` + `alphas/person02_01__002.png`、`images/person03_01__003.jpg` + `alphas/person03_01__003.png`。
+     - 可复现性与一致性校验：相同 `--seed 42` 重复运行输出与首次运行 `diff -rq` 字节级完全一致；9 对输出 `jpg`/`png` 尺寸与色彩模式（`RGB`/`L`）一一对齐。
+- **遇到的问题与解决**：
+  1. **系统 `scipy 1.11.4` 与用户区 `numpy 2.5.4` ABI 冲突**：首次运行 `compose.py` 与 `gen_alpha.py`（`transformers` 内部导入 `scipy.optimize`）均触发 NumPy 2 兼容性报错（`ImportError: cannot import name 'Inf' from 'numpy'`）。处理：一方面将 `tools/compose.py` 中的运动模糊改为纯 NumPy 实现去除对 `scipy` 的直接依赖；另一方面在 `tools/requirements.txt` 补充 `scipy>=1.14.0` 并通过 `pip3 install --user --break-system-packages` 安装 `scipy 1.18.1` 覆盖系统旧版，彻底解决 `transformers` 导入问题。
+  2. **Hugging Face Xet 下载通道在代理环境断连**：首次拉取 `model.safetensors` 时 `huggingface_hub` 默认走 Xet 接口 `/api/models/ZhengPeng7/BiRefNet-portrait/xet-read-token/...` 报 `ProxyError: RemoteDisconnected`。处理：运行 `gen_alpha.py` 时设置环境变量 `HF_HUB_DISABLE_XET=1` 回退到标准 HTTPS 下载，顺利完成 885 MB 权重拉取。
+  3. **CPU 推理耗时说明**：BiRefNet-portrait 在 4 核 CPU 上跑 6-pass TTA（含 `1280×1280` 尺度）单图约 `534s`，验证端到端管线完全可用且未发生 OOM；后续批量生产 D1 数千张前景 alpha 时建议使用 GPU 节点执行 `gen_alpha.py`。
 
