@@ -174,3 +174,27 @@
   5. **如实标注**：D1 与 ID-Test 均为合成数据，所有文档与对外材料均须如实标注。
 
 
+
+## ID-Test v001 冻结（2026-11-25 01:50 UTC）
+
+- 版本：v001；存放位置：`~/workspace/ggmatte-assets/id-test/v001/`
+- 样本：207 张，38 人（每人 1–6 张，32 人 ≥5 张）；预筛 v3.0 通过 228/228，Neon 终审（gemini-4-neon-medium）通过 207/228，flag 21 张记入 qc/rejections.csv
+- 生成器：未返回；管线版本：idtest_key.py v3.0 （pipeline_config.json version 3.0）
+- SHA256SUMS 清单 SHA-256：`60a21eb6a845252a05134ec439099375fb12bf0630cdc86882a200d2866cb240`；包内文件数（不含清单本身）：1055
+- 执行：二哈（协调者）；复核：Neon（gemini-4-neon-medium 全量终审）
+- 校验：`sha256sum --strict --check SHA256SUMS` 通过，二次重算比对一致；冻结包已设只读。
+
+## 阶段 1 导出与双门评测（2026-11-26，Neon 终局裁决主路 b，情形 3）
+
+- 执行报告：`~/workspace/goals/goal-6/work/export-eval-stage1-20261126.md`；驱动：`~/workspace/goals/goal-6/work/export-eval-stage1-driver.py`
+- 源权重：`epoch18-best.ckpt`（= epoch 17 最佳，best_val_mse 0.0003625，断言通过）；严禁用 epoch 22 last.ckpt
+- 导出：`ggmatte/export/export_onnx.py`（新建）；opset 13，动态 H/W（480×640 已验）；fp32 25,972,639 字节（md5 d0dcf73d4b3a41a864179b8725a105d6），fp16 13,097,069 字节（13.097 MB，md5 bf340c32e7778f1a6640f54855fc42fe）；PyTorch vs ORT 最大绝对差 2.72e-05（≤1e-4）；无 NaN/Inf
+- 评测：Colab T4（CUDA EP），复用未改动的 `evaluate.py` + 已验证逐像素等价加速实现；PPM-100（100 张）与 ID-Test v001（207 张）各跑 fp32 + fp16
+- 结果（scenario 3，ppm_ok=False，idt_ok=False，deploy_ok=True）：
+  - PPM fp32：MSE 0.073388（限 0.004473 ✗，约 16.4 倍）、SAD 707.24（限 88.2346 ✗）；fp16：MSE 0.073368、SAD 707.36（均 ✗）
+  - IDT fp32：MSE 0.470391（限 0.075933 ✗，约 6.2 倍）、SAD 746.90（限 129.9619 ✗）、边缘带 MSE 0.509140（底线 0.136406 ✗）、换底 L1 73.1807（底线 23.2737 ✗）；fp16：MSE 0.470423、SAD 746.94、边缘带 0.509179、换底 73.1886（均 ✗）
+  - 部署门全过：fp16 13.097 MB（≤15 ✅）；fp16 vs fp32 MSE 增幅 PPM −0.028%、IDT +0.007%（≤+3.0% ✅）
+- 独立核验（二哈本地 CPU）：pandas 重算 4 组 CSV 均值与 summary.json 逐项一致到 6 位小数；最差 10 张清单与 CSV 前 10 名一致；本机 onnxruntime 抽查 4 张复现 Colab 数（idt-p013-s04 0.0930 vs 0.0933；idt-p023-s01 0.4756 vs 0.4730；idt-p007-s01 0.6503 vs 0.6352；PPM 最好 0.0006 vs 0.0006）
+- 诊断观察：IDT 中位数图预测 alpha 均值 0.000（近全零输出，MSE ≈ 真值前景占比）；PPM 呈双峰（最小 0.0006，26/100 >0.1）；IDT 均匀灾难（最小 0.0933，中位数 0.4735，206/207 >0.1）。假说（待 Neon 裁定）：模型学到 compose 合成痕迹而非抠图本身；ID-Test 与 D1 前景同源却败得比真实照片更彻底，指向“合成接缝依赖”而非单纯合成→真实域偏移
+- 分流：情形 3，不封 v1-rc1，不做 epoch 11/8 快检，不跑 SOC；逐图 CSV 与最差 10 张对比图已备好，等 Neon 再裁阶段 3
+- 成本：Colab 0.70 单元（139.60 → 138.90），驱动墙时 422.11 秒，现金 ¥0；未推 GitHub
