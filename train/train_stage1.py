@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""GGMatte Stage-1 supervised fine-tuning of MODNet (formal training script).
+"""Matte-GG Stage-1 supervised fine-tuning of MODNet (formal training script).
 
-Implements GGMatte task-book stage 1 + Neon ruling 2026-11-25 (item 1,
+Implements Matte-GG task-book stage 1 + Neon ruling 2026-11-25 (item 1,
 blocking item 1):
 
 - Init from official MODNet weights A (photographic portrait matting ckpt);
@@ -284,7 +284,7 @@ def save_ckpt(path: Path, model, optimizer, scheduler, epoch: int,
 # Main
 # --------------------------------------------------------------------------
 def main() -> int:
-    ap = argparse.ArgumentParser(description="GGMatte stage-1 MODNet fine-tuning")
+    ap = argparse.ArgumentParser(description="Matte-GG stage-1 MODNet fine-tuning")
     ap.add_argument("--data-root", default=CONFIG["data_root"])
     ap.add_argument("--init-ckpt", default=CONFIG["init_ckpt"])
     ap.add_argument("--ckpt-dir", default=CONFIG["ckpt_dir"])

@@ -1,6 +1,6 @@
-# GGMatte 实验日志
+# Matte-GG 实验日志
 
-本文件用于集中记录 GGMatte 项目的全部超参数、数据版本、评测结果与训练迭代过程。
+本文件用于集中记录 Matte-GG 项目的全部超参数、数据版本、评测结果与训练迭代过程。
 全项目统一固定随机种子：`seed=42`。
 
 ---
@@ -60,7 +60,7 @@
 
 ### 2026-11-20 仓库初始化
 
-- **工作内容**：建立 GGMatte 本地仓库脚手架（目录结构 `train/`、`eval/`、`export/`、`tools/`、`weights/`，以及 `LICENSE`、`NOTICE`、`LICENSES_THIRD_PARTY.md`、`data_manifest.csv`、`experiments.md`、`README.md`、`MODEL_CARD.md`、`.gitignore`）。
+- **工作内容**：建立 Matte-GG 本地仓库脚手架（目录结构 `train/`、`eval/`、`export/`、`tools/`、`weights/`，以及 `LICENSE`、`NOTICE`、`LICENSES_THIRD_PARTY.md`、`data_manifest.csv`、`experiments.md`、`README.md`、`MODEL_CARD.md`、`.gitignore`）。
 - **随机种子**：全项目统一 `seed=42`。
 - **评测协议要点**：
   - 预处理：模型 A 与模型 B 各自使用各自官方预处理流程；输入尺寸统一短边缩放到 `512`，且宽高取 `32` 的倍数。
@@ -85,12 +85,12 @@
 
 ### 2026-11-20 对标模型下载与校验
 
-- **存放目录**：`/home/hatch/workspace/ggmatte-assets/`（位于仓库之外，未将任何模型权重文件放入仓库）。
+- **存放目录**：`/home/hatch/workspace/matte-gg-assets/`（位于仓库之外，未将任何模型权重文件放入仓库）。
 - **模型 A（官方 MODNet 权重：`modnet_photographic_portrait_matting.ckpt`）**：
   - **来源 URL**：
     - 官方仓库入口：`https://github.com/ZHKKKe/MODNet/blob/master/pretrained/README.md` → 官方 Google Drive 目录 `https://drive.google.com/drive/folders/1umYmlCulvIFNaqPjwod1SayFmSRHziyR?usp=sharing`
     - 目录内对应文件页：`https://drive.google.com/file/d/1mcr7ALciuAsHCpLnrtG_eop5-EYhbCmz/view?usp=sharing`（实际直链下载：`https://drive.usercontent.google.com/download?id=1mcr7ALciuAsHCpLnrtG_eop5-EYhbCmz&export=download&confirm=t`）
-  - **本地路径**：`/home/hatch/workspace/ggmatte-assets/modnet_photographic_portrait_matting.ckpt`
+  - **本地路径**：`/home/hatch/workspace/matte-gg-assets/modnet_photographic_portrait_matting.ckpt`
   - **下载状态**：成功
   - **文件大小**：`26255603` 字节（25.04 MiB，与 Google Drive 目录元数据 `26255603` 字节一致）
   - **sha256**：`7c22235f0925deba15d4d63e53afcb654c47055bbcd98f56e393ab2584007ed8`
@@ -99,13 +99,13 @@
   - **来源 URL**：
     - 官方 Release 页面：`https://github.com/Zeyi-Lin/HivisionIDPhotos/releases/tag/pretrained-model`
     - 确认附件下载 URL：`https://github.com/Zeyi-Lin/HivisionIDPhotos/releases/download/pretrained-model/hivision_modnet.onnx`
-  - **本地路径**：`/home/hatch/workspace/ggmatte-assets/hivision_modnet.onnx`
+  - **本地路径**：`/home/hatch/workspace/matte-gg-assets/hivision_modnet.onnx`
   - **下载状态**：成功
   - **文件大小**：`25888609` 字节（24.69 MiB）
   - **sha256**：`7e0cb9a2a841b426dd0daf1a788ec398dab059bc039041d62b15636c0783bc56`
   - **预期 sha256**：`7e0cb9a2a841b426dd0daf1a788ec398dab059bc039041d62b15636c0783bc56`
   - **校验结论**：**B 哈希校验通过**（实测与预期完全一致）。
-  - **更正记录**：下载过程中曾实测到 `/home/hatch/workspace/ggmatte-assets/hivision_modnet.onnx` 出现过一次错误文件（文件大小约 `2.0 MB`，错哈希 `sha256 = 5f1abfd51682ae389386b46b885eb8b30cc3e3fc2edaec92b5a8dbb7773c23a8` / `5f1abfd5…c23a8`），与任务书要求不符，**未当作通过**；随后从 HivisionIDPhotos 官方 Release（`https://github.com/Zeyi-Lin/HivisionIDPhotos/releases/download/pretrained-model/hivision_modnet.onnx`）重新下载该模型文件，最终实测文件大小（`25888609` 字节）与 `sha256`（`7e0cb9a2a841b426dd0daf1a788ec398dab059bc039041d62b15636c0783bc56`）复核完全一致后，才确认通过。
+  - **更正记录**：下载过程中曾实测到 `/home/hatch/workspace/matte-gg-assets/hivision_modnet.onnx` 出现过一次错误文件（文件大小约 `2.0 MB`，错哈希 `sha256 = 5f1abfd51682ae389386b46b885eb8b30cc3e3fc2edaec92b5a8dbb7773c23a8` / `5f1abfd5…c23a8`），与任务书要求不符，**未当作通过**；随后从 HivisionIDPhotos 官方 Release（`https://github.com/Zeyi-Lin/HivisionIDPhotos/releases/download/pretrained-model/hivision_modnet.onnx`）重新下载该模型文件，最终实测文件大小（`25888609` 字节）与 `sha256`（`7e0cb9a2a841b426dd0daf1a788ec398dab059bc039041d62b15636c0783bc56`）复核完全一致后，才确认通过。
   - **合规边界**：模型 B 严格仅用于本地评测，不放入仓库，不用于模型初始化、蒸馏或伪标签生成。
 
 ### 2026-11-20 老师模型许可证台账更新
@@ -177,7 +177,7 @@
 
 ## ID-Test v001 冻结（2026-11-25 01:50 UTC）
 
-- 版本：v001；存放位置：`~/workspace/ggmatte-assets/id-test/v001/`
+- 版本：v001；存放位置：`~/workspace/matte-gg-assets/id-test/v001/`
 - 样本：207 张，38 人（每人 1–6 张，32 人 ≥5 张）；预筛 v3.0 通过 228/228，Neon 终审（gemini-4-neon-medium）通过 207/228，flag 21 张记入 qc/rejections.csv
 - 生成器：未返回；管线版本：idtest_key.py v3.0 （pipeline_config.json version 3.0）
 - SHA256SUMS 清单 SHA-256：`60a21eb6a845252a05134ec439099375fb12bf0630cdc86882a200d2866cb240`；包内文件数（不含清单本身）：1055
@@ -188,7 +188,7 @@
 
 - 执行报告：`~/workspace/goals/goal-6/work/export-eval-stage1-20261126.md`；驱动：`~/workspace/goals/goal-6/work/export-eval-stage1-driver.py`
 - 源权重：`epoch18-best.ckpt`（= epoch 17 最佳，best_val_mse 0.0003625，断言通过）；严禁用 epoch 22 last.ckpt
-- 导出：`ggmatte/export/export_onnx.py`（新建）；opset 13，动态 H/W（480×640 已验）；fp32 25,972,639 字节（md5 d0dcf73d4b3a41a864179b8725a105d6），fp16 13,097,069 字节（13.097 MB，md5 bf340c32e7778f1a6640f54855fc42fe）；PyTorch vs ORT 最大绝对差 2.72e-05（≤1e-4）；无 NaN/Inf
+- 导出：`matte-gg/export/export_onnx.py`（新建）；opset 13，动态 H/W（480×640 已验）；fp32 25,972,639 字节（md5 d0dcf73d4b3a41a864179b8725a105d6），fp16 13,097,069 字节（13.097 MB，md5 bf340c32e7778f1a6640f54855fc42fe）；PyTorch vs ORT 最大绝对差 2.72e-05（≤1e-4）；无 NaN/Inf
 - 评测：Colab T4（CUDA EP），复用未改动的 `evaluate.py` + 已验证逐像素等价加速实现；PPM-100（100 张）与 ID-Test v001（207 张）各跑 fp32 + fp16
 - 结果（scenario 3，ppm_ok=False，idt_ok=False，deploy_ok=True）：
   - PPM fp32：MSE 0.073388（限 0.004473 ✗，约 16.4 倍）、SAD 707.24（限 88.2346 ✗）；fp16：MSE 0.073368、SAD 707.36（均 ✗）
@@ -198,3 +198,15 @@
 - 诊断观察：IDT 中位数图预测 alpha 均值 0.000（近全零输出，MSE ≈ 真值前景占比）；PPM 呈双峰（最小 0.0006，26/100 >0.1）；IDT 均匀灾难（最小 0.0933，中位数 0.4735，206/207 >0.1）。假说（待 Neon 裁定）：模型学到 compose 合成痕迹而非抠图本身；ID-Test 与 D1 前景同源却败得比真实照片更彻底，指向“合成接缝依赖”而非单纯合成→真实域偏移
 - 分流：情形 3，不封 v1-rc1，不做 epoch 11/8 快检，不跑 SOC；逐图 CSV 与最差 10 张对比图已备好，等 Neon 再裁阶段 3
 - 成本：Colab 0.70 单元（139.60 → 138.90），驱动墙时 422.11 秒，现金 ¥0；未推 GitHub
+
+## ID-Test v002 冻结（2026-11-26 09:14 UTC）—— v001 勘误重冻
+
+- 版本：v002；存放位置：`~/workspace/matte-gg-assets/id-test/v002/`；v001 原貌保留不动留痕
+- 勘误：v001 的 `images/` 全损毁——`idtest_synthesize.py` 把 Pillow 读入为 int32 的 16-bit alpha 误除以 255.0（应为 65535.0），得 alpha ∈ [0, 257]，207/207 张合成成过曝反相+背景叠印图（极值像素占比 42.4%–65.9%）；已用 `max_val = 65535.0 if a16.max() > 255 else 255.0` 修复并加两道断言 （alpha ∈ [0, 1]；逐张极值像素占比 < 0.20，见下）；复核：按旧 /255.0 路径重算 idt-p001-s01 与 v001 冻结图逐字节一致（sha256 一致、max_abs_diff = 0），bug 属实
+- 断言阈值说明：Neon 原定 < 0.05；实测修复后 207 张中 idt-p009-s03 为 0.1299——经查系注册背景 bg-088.jpg 自身含大面积过曝白窗（前景极值仅 0.0001，目视干净），非合成缺陷；次高 0.0381、中位 0.0031，而 bug 图最低 0.424，故阈值定为 0.20（两侧均有余量）
+- 样本：207 张，38 人；green/、alpha/、foreground/、backgrounds/ 及 207 条 Neon 终审记录全部复用 v001（不重拍、不重色键、不重审），仅 `images/` 为修复后重合成；data_manifest.csv 中 freeze_version=v002，composite_input_sha256 已按新图重算
+- 目视抽查 5 张（idt-p007-s01、idt-p023-s01、idt-p013-s04、idt-p001-s03、idt-p020-s04）：人脸自然、无过曝无叠印
+- 生成器：未返回；管线版本：idtest_key.py v3.0
+- SHA256SUMS 清单 SHA-256：`d8641724788d2b53b35581238bbcaab684e53eeacd69caeba379752019f338e4`；包内文件数（不含清单本身）：1055
+- 执行：二哈；复核：Neon 阶段 3 裁决（work/review-20261126-neon-stage3.md §1.1）
+- 校验：`sha256sum --strict --check SHA256SUMS` 通过，二次重算比对一致；冻结包已设只读。

@@ -12,7 +12,7 @@ hivision_modnet.onnx
 assets-local/
 
 # 仓库外资产目录误入防护
-ggmatte-assets/
+matte-gg-assets/
 
 # 大权重文件
 # 说明：weights/ 下只放本项目自己训练的权重，提交权重时需逐个 git add -f 并在 experiments.md 记录

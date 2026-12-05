@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Export a MODNet checkpoint to ONNX (fp32 + fp16) — GGMatte stage-1 delivery.
+"""Export a MODNet checkpoint to ONNX (fp32 + fp16) — Matte-GG stage-1 delivery.
 
 Protocol (Neon ruling 2026-11-26, stage-1 final; task-book export section):
 - Source weights: stage-1 best checkpoint ``epoch18-best.ckpt`` (= epoch 17 best).

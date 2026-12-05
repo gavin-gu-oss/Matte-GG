@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Unified baseline evaluation script for GGMatte portrait matting models.
+"""Unified baseline evaluation script for Matte-GG portrait matting models.
 
 Evaluates ONNX portrait matting models (e.g., official MODNet, HivisionIDPhotos
-hivision_modnet.onnx, and GGMatte) under a unified resize, post-processing, and
+hivision_modnet.onnx, and Matte-GG) under a unified resize, post-processing, and
 metric protocol on PPM-100 and ID-Test datasets.
 
 Metrics (alpha in [0, 1]):
@@ -36,7 +36,7 @@ from PIL import Image, ImageFilter
 # All model-specific preprocessing differences are centralized here.
 # Note: Resize (short side = 512, both sides rounded down to multiples of 32)
 # and post-processing (bilinear resize to original size, clip to [0, 1]) are
-# unified across all models per the GGMatte evaluation protocol.
+# unified across all models per the Matte-GG evaluation protocol.
 PREPROCESS_CONFIGS: dict[str, dict[str, Any]] = {
     "modnet": {
         # Source: ZHKKKe/MODNet — onnx/inference_onnx.py
@@ -395,8 +395,8 @@ def format_table(summary: dict[str, Any]) -> str:
 def build_arg_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description=(
-            "GGMatte unified baseline evaluation script for ONNX portrait matting "
-            "models (MODNet / HivisionIDPhotos / GGMatte) on PPM-100 and ID-Test."
+            "Matte-GG unified baseline evaluation script for ONNX portrait matting "
+            "models (MODNet / HivisionIDPhotos / Matte-GG) on PPM-100 and ID-Test."
         ),
         formatter_class=argparse.ArgumentDefaultsHelpFormatter,
     )

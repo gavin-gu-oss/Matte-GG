@@ -1,11 +1,11 @@
-# GGMatte
+# Matte-GG
 
 证件照人像抠图模型，基于官方 [MODNet](https://github.com/ZHKKKe/MODNet) 微调。输入输出与 MODNet 官方 ONNX 保持一致：输入为 `1×3×H×W`（像素归一化到 `[-1, 1]`），输出为 `1×1×H×W` alpha matte，可在小程序中直接替换原有 MODNet 模型。
 
 ## 目录结构
 
 ```text
-ggmatte/
+matte-gg/
 ├── train/                   # 训练脚本（有监督微调、SOC 适配、难例挖掘）
 ├── eval/                    # 评测脚本与指标计算（PPM-100、ID-Test）
 ├── export/                  # 模型导出与量化脚本（ONNX fp32 / fp16）
@@ -31,8 +31,8 @@ ggmatte/
 | A fp16 | TBD | TBD | TBD | TBD | TBD | TBD |
 | B fp32 | TBD | TBD | TBD | TBD | TBD | TBD |
 | B fp16 | TBD | TBD | TBD | TBD | TBD | TBD |
-| GGMatte fp32 | TBD | TBD | TBD | TBD | TBD | TBD |
-| GGMatte fp16 | TBD | TBD | TBD | TBD | TBD | TBD |
+| Matte-GG fp32 | TBD | TBD | TBD | TBD | TBD | TBD |
+| Matte-GG fp16 | TBD | TBD | TBD | TBD | TBD | TBD |
 
 - 真机推理速度：**未实测**。
 - 数据与测试集说明详见 [MODEL_CARD.md](MODEL_CARD.md)、[eval/README.md](eval/README.md) 与 [experiments.md](experiments.md)：**PPM-100**（真实照片测试集）为对外主指标；**ID-Test** 为 Gemini Flash 单套生成的 AI 合成人物测试集（约 400 张，60+ 位人物 × 5–7 张，单套计分）；有监督训练集前景 **D1** 为 GPT 生成合成人物（与 ID-Test 生成器不同、互不同源）；D1 与 ID-Test 均为合成数据，特此如实标注；无标签适配集 **U1** 维持真实照片（禁 GPT / Gemini Flash 生成图）。

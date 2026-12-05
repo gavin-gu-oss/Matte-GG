@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Portrait matting composition and augmentation pipeline for GGMatte D1.
+"""Portrait matting composition and augmentation pipeline for Matte-GG D1.
 
 Features:
   - Source-grouped train/val split (default 5% sources -> val, rest -> train),

@@ -1,10 +1,10 @@
-# GGMatte 基线与模型评测协议说明
+# Matte-GG 基线与模型评测协议说明
 
-本目录包含 GGMatte 统一基线评测脚本 [`evaluate.py`](evaluate.py)，用于在 **PPM-100**（真实照片测试集）与 **ID-Test**（AI 合成人物测试集）上公平对比：
+本目录包含 Matte-GG 统一基线评测脚本 [`evaluate.py`](evaluate.py)，用于在 **PPM-100**（真实照片测试集）与 **ID-Test**（AI 合成人物测试集）上公平对比：
 
 - **模型 A**：官方 [MODNet](https://github.com/ZHKKKe/MODNet)（ONNX 版，fp32 / fp16）
 - **模型 B**：[HivisionIDPhotos](https://github.com/Zeyi-Lin/HivisionIDPhotos) 的 `hivision_modnet.onnx`（fp32 / fp16，仅本地基线对比，不进入仓库）
-- **GGMatte**：本项目自训练模型（fp32 / fp16，与 MODNet 官方 ONNX 规格一致）
+- **Matte-GG**：本项目自训练模型（fp32 / fp16，与 MODNet 官方 ONNX 规格一致）
 
 ---
 
@@ -12,7 +12,7 @@
 
 脚本通过 `--model-type {modnet,hivision}` 选择对应模型的官方预处理配置，全部配置差异集中定义在 `eval/evaluate.py` 的 `PREPROCESS_CONFIGS` 字典中：
 
-| 配置项 | `modnet`（模型 A / GGMatte） | `hivision`（模型 B） |
+| 配置项 | `modnet`（模型 A / Matte-GG） | `hivision`（模型 B） |
 | :--- | :--- | :--- |
 | 官方代码出处 | `ZHKKKe/MODNet`<br>`onnx/inference_onnx.py` | `Zeyi-Lin/HivisionIDPhotos`<br>`hivision/creator/human_matting.py` (`read_modnet_image`)<br>`hivision/creator/tensor2numpy.py` (`NNormalize`) |
 | 归一化公式 | `im / 127.5 - 1.0`（等价 `(im - 127.5) / 127.5`，范围 `[-1, 1]`） | `(im / 255.0 - 0.5) / 0.5`（`mean=[0.5,0.5,0.5], std=[0.5,0.5,0.5]`，范围 `[-1, 1]`） |
@@ -34,7 +34,7 @@
 
 ## 2. 统一尺寸规则
 
-所有对比模型（A、B、GGMatte）均采用一致的输入缩放规则（对应 MODNet `ref_size = 512` 约束）：
+所有对比模型（A、B、Matte-GG）均采用一致的输入缩放规则（对应 MODNet `ref_size = 512` 约束）：
 
 1. 设原图宽为 $W$、高为 $H$：
    - 若 $W \ge H$：$H' = 512$，$W' = \lfloor W / H \times 512 \rfloor$
@@ -106,7 +106,7 @@
 ### 5.1 PPM-100（真实照片测试集，达标门 1 / 对外主指标）
 
 - **来源与性质**：[MODNet](https://github.com/ZHKKKe/MODNet) 发布的真实人像拍摄基准集（100 张真人照片及独立人工精细标注真值 alpha），仍为本项目**对外主指标**，用于评估真实拍摄场景下的泛化精度（核心关注 MSE 与 SAD）。
-- **本地放置方式**：建议放置于仓库外资产目录（如 `../ggmatte-assets/ppm100/`）或被 `.gitignore` 忽略的 `datasets/ppm100/`：
+- **本地放置方式**：建议放置于仓库外资产目录（如 `../matte-gg-assets/ppm100/`）或被 `.gitignore` 忽略的 `datasets/ppm100/`：
   ```text
   datasets/ppm100/
   ├── images/   # 如 0001.jpg ...
@@ -150,7 +150,7 @@ python3 eval/evaluate.py --help
 ```bash
 # 评测模型 A（官方 MODNet ONNX）在 PPM-100 上
 python3 eval/evaluate.py \
-  --model ../ggmatte-assets/modnet_photographic_portrait_matting.onnx \
+  --model ../matte-gg-assets/modnet_photographic_portrait_matting.onnx \
   --model-type modnet \
   --dataset datasets/ppm100 \
   --alpha-dir datasets/ppm100/matte \
@@ -158,7 +158,7 @@ python3 eval/evaluate.py \
 
 # 评测模型 B（HivisionIDPhotos hivision_modnet.onnx，仅本地对比）在 ID-Test 上
 python3 eval/evaluate.py \
-  --model ../ggmatte-assets/hivision_modnet.onnx \
+  --model ../matte-gg-assets/hivision_modnet.onnx \
   --model-type hivision \
   --dataset datasets/id_test \
   --output results/idtest_hivision_fp32.csv
